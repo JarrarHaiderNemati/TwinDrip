@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TwinDrip dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<style>
+  :root { --surface:#ffffff; --ink:#191919; --ink2:#666666; --line:#e6e6e6;
+          --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --s5:#6a4ce2;
+          --good:#008a17; --warn:#c77800; --bad:#d23434; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.45 system-ui, sans-serif; color:var(--ink); background:#f6f6f4; }
+  header { padding:14px 22px; background:var(--surface); border-bottom:1px solid var(--line);
+           display:flex; align-items:center; gap:14px; }
+  h1 { font-size:17px; margin:0; }
+  .pill { padding:3px 10px; border-radius:99px; font-weight:600; font-size:12px; color:#fff; }
+  main { padding:18px 22px; display:grid; gap:16px; grid-template-columns: 1fr 320px; }
+  .card { background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+  .card h2 { font-size:13px; color:var(--ink2); margin:0 0 10px; font-weight:600; text-transform:uppercase; letter-spacing:.04em; }
+  .big { font-size:34px; font-weight:700; }
+  .row { display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px solid var(--line); }
+  .row:last-child { border:0; }
+  .muted { color:var(--ink2); }
+  button { font:inherit; padding:6px 10px; border:1px solid var(--line); background:#fff; border-radius:6px; cursor:pointer; margin:3px 3px 0 0; }
+  button:hover { border-color:var(--ink2); }
+  input { width:56px; font:inherit; padding:5px; border:1px solid var(--line); border-radius:6px; }
+  #chartWrap { height:360px; }
+  .alarm { color:var(--bad); font-weight:600; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>TwinDrip &middot; twindrip-01</h1>
+  <span id="mode" class="pill" style="background:#999">-</span>
+  <span id="conn" class="muted"></span>
+</header>
+<main>
+  <section class="card">
+    <h2>Moisture index: sources vs. digital twin (last 24 h)</h2>
+    <div id="chartWrap"><canvas id="chart"></canvas></div>
+  </section>
+  <aside style="display:grid; gap:16px; align-content:start">
+    <div class="card">
+      <h2>Estimate used for control</h2>
+      <div class="big" id="est">-</div>
+      <div class="muted">twin <span id="twin">-</span> &middot; learned a=<span id="a">-</span>, g=<span id="g">-</span></div>
+      <div id="alarms" style="margin-top:8px"></div>
+    </div>
+    <div class="card">
+      <h2>Sensor health</h2>
+      <div id="health"></div>
+    </div>
+    <div class="card">
+      <h2>Data delivery</h2>
+      <div class="row"><span>Records stored</span><span id="rec">-</span></div>
+      <div class="row"><span>Missing seq numbers</span><span id="miss">-</span></div>
+      <div class="row"><span>Last record age</span><span id="age">-</span></div>
+    </div>
+    <div class="card">
+      <h2>Commands (expire after 60 s)</h2>
+      <button onclick="cmd({cmd:'clear_source',src:0})">Clear probe 1</button>
+      <button onclick="cmd({cmd:'clear_source',src:1})">Clear probe 2</button>
+      <button onclick="cmd({cmd:'clear_source',src:2})">Clear load cell</button>
+      <button onclick="cmd({cmd:'clear_latched'})">Clear no-flow / twin limit</button>
+      <div style="margin-top:8px">Band <input id="lo" value="45"> &ndash; <input id="hi" value="60">
+        <button onclick="cmd({cmd:'set_band',low:+lo.value,high:+hi.value})">Set</button></div>
+      <div style="margin-top:4px"><button onclick="cmd({cmd:'manual_pulse',ml:100})">Manual 100 mL pulse</button></div>
+      <div class="muted" id="cmdres" style="margin-top:6px; font-size:12px"></div>
+    </div>
+  </aside>
+</main>
+<script>
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const MODE_COLOR = {NORMAL: css('--good'), DEGRADED: css('--warn'), TWIN_ONLY: css('--s5'), SAFE_STOP: css('--bad')};
+const series = [
+  ['est', 'Control estimate', css('--s1'), []],
+  ['twin', 'Digital twin', '#666666', [5, 4]],
+  ['p1', 'Probe 1', css('--s2'), []],
+  ['p2', 'Probe 2', css('--s3'), []],
+  ['load', 'Load cell', css('--s4'), []],
+];
+const chart = new Chart(document.getElementById('chart'), {
+  type: 'line',
+  data: { labels: [], datasets: series.map(([k, l, c, d]) => ({ label: l, data: [], borderColor: c,
+          backgroundColor: c, borderWidth: k === 'est' ? 2.5 : 1.5, borderDash: d, pointRadius: 0, tension: .2 })) },
+  options: { animation: false, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+    scales: { y: { min: 0, max: 100, grid: { color: css('--line') } }, x: { grid: { display: false }, ticks: { maxTicksLimit: 8 } } },
+    plugins: { legend: { position: 'top', labels: { boxWidth: 14 } } } }
+});
+async function refresh() {
+  const s = await (await fetch('/api/state')).json();
+  if (!s.empty) {
+    mode.textContent = s.mode; mode.style.background = MODE_COLOR[s.mode];
+    conn.textContent = s.online ? 'device online' : 'device offline (local control continues)';
+    est.textContent = s.estimate.toFixed(1); twin.textContent = s.twin.toFixed(1);
+    a.textContent = s.a.toFixed(3); g.textContent = s.g.toFixed(4);
+    alarms.innerHTML = s.alarms.map(x => `<div class="alarm">&#9888; ${x}</div>`).join('');
+    health.innerHTML = Object.entries(s.faults).map(([k, v]) =>
+      `<div class="row"><span>${k}</span><span style="color:${v[0]==='ok'?css('--good'):css('--bad')};font-weight:600">${v.join(', ')}</span></div>`).join('');
+    rec.textContent = s.records; miss.textContent = s.missing; age.textContent = s.age_s + ' s';
+  }
+  const h = await (await fetch('/api/history?n=2880')).json();
+  chart.data.labels = h.map(r => { const m = Math.floor(r.t / 60); return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; });
+  series.forEach(([k], i) => chart.data.datasets[i].data = h.map(r => r[k] > 105 ? null : r[k]));
+  chart.update();
+}
+async function cmd(body) {
+  const r = await (await fetch('/api/cmd', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body) })).json();
+  cmdres.textContent = 'Sending...';
+  for (let i = 0; i < 20; i++) {            // wait up to 5 s for the device's answer
+    await new Promise(ok => setTimeout(ok, 250));
+    const s = await (await fetch('/api/state')).json();
+    if (s.ack && s.ack.id === r.sent.id) { cmdres.textContent = '\u2713 Device: ' + s.ack.result; setTimeout(refresh, 300); return; }
+  }
+  cmdres.textContent = 'Sent, but no answer from the device (offline?)';
+}
+refresh(); setInterval(refresh, 5000);
+</script>
+</body>
+</html>

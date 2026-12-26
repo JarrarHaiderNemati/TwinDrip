@@ -1,0 +1,25 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Databases made by the demo
+*.db
+*.db-wal
+*.db-shm
+
+# Compiled programs (built with make / PlatformIO)
+firmware/.pio/
+sim/twindrip_sim
+sim/virtual_device
+sim/parity_dump
+sim/report_experiments
+
+# Large per-step traces (recreated by "make run")
+sim/results/trace_*.csv
+
+# Report, slides and videos are submitted separately
+docs/
+
+.DS_Store
+.vscode/

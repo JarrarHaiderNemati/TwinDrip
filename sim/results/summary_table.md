@@ -1,0 +1,34 @@
+| Scenario | Controller | Water (L/14 d) | In band (%) | Stress (h) | Waterlogged (h) | First alarm after onset (h) | Detected | Stopped (h) |
+|---|---|---|---|---|---|---|---|---|
+| healthy | TIMER | 16.8 | 46.5 | 14 | 56 | none | 0/5 | 0 |
+| healthy | SINGLE | 16.7 | 88.7 | 0 | 0 | none | 0/5 | 0 |
+| healthy | VOTE3 | 16.1 | 95.7 | 0 | 0 | none | 0/5 | 0 |
+| healthy | TWINDRIP | 15.8 | 97.0 | 0 | 0 | none | 0/5 | 0 |
+| disconnect_P1 | TIMER | 16.8 | 46.5 | 14 | 56 | - | 0/5 | 0 |
+| disconnect_P1 | SINGLE | 5.5 | 39.9 | 166 | 0 | - | 0/5 | 0 |
+| disconnect_P1 | VOTE3 | 15.8 | 96.9 | 0 | 0 | 0.0 | 5/5 | 0 |
+| disconnect_P1 | TWINDRIP | 15.5 | 98.6 | 0 | 0 | 0.0 | 5/5 | 0 |
+| stuck_P1 | TIMER | 16.8 | 46.5 | 14 | 56 | - | 0/5 | 0 |
+| stuck_P1 | SINGLE | 5.5 | 39.9 | 166 | 0 | - | 0/5 | 0 |
+| stuck_P1 | VOTE3 | 15.8 | 96.9 | 0 | 0 | 3.1 | 5/5 | 0 |
+| stuck_P1 | TWINDRIP | 15.5 | 98.6 | 0 | 0 | 8.3 | 5/5 | 0 |
+| drift_P1 | TIMER | 16.8 | 46.5 | 14 | 56 | - | 0/5 | 0 |
+| drift_P1 | SINGLE | 5.5 | 39.9 | 166 | 0 | - | 0/5 | 0 |
+| drift_P1 | VOTE3 | 15.8 | 96.9 | 0 | 0 | 7.7 | 5/5 | 0 |
+| drift_P1 | TWINDRIP | 15.5 | 98.6 | 0 | 0 | 7.7 | 5/5 | 0 |
+| common_drift_fast | TIMER | 16.8 | 46.5 | 14 | 56 | - | 0/5 | 0 |
+| common_drift_fast | SINGLE | 5.5 | 39.9 | 166 | 0 | - | 0/5 | 0 |
+| common_drift_fast | VOTE3 | 5.2 | 41.9 | 168 | 0 | 54.1 | 5/5 | 138 |
+| common_drift_fast | TWINDRIP | 15.4 | 98.6 | 0 | 0 | 6.7 | 5/5 | 0 |
+| common_drift_slow | TIMER | 16.8 | 46.5 | 14 | 56 | - | 0/5 | 0 |
+| common_drift_slow | SINGLE | 7.8 | 51.2 | 122 | 0 | - | 0/5 | 0 |
+| common_drift_slow | VOTE3 | 6.9 | 51.0 | 133 | 0 | - | 0/5 | 0 |
+| common_drift_slow | TWINDRIP | 15.1 | 98.1 | 0 | 0 | 33.6 | 5/5 | 0 |
+| all_probes_lost | TIMER | 16.8 | 46.5 | 14 | 56 | - | 0/5 | 0 |
+| all_probes_lost | SINGLE | 5.5 | 39.9 | 166 | 0 | - | 0/5 | 0 |
+| all_probes_lost | VOTE3 | 5.1 | 41.6 | 169 | 0 | 0.0 | 5/5 | 192 |
+| all_probes_lost | TWINDRIP | 15.3 | 98.6 | 0 | 0 | 0.0 | 5/5 | 0 |
+| total_sensing_loss | TIMER | 16.8 | 46.5 | 14 | 56 | - | 0/5 | 0 |
+| total_sensing_loss | SINGLE | 5.5 | 39.9 | 166 | 0 | - | 0/5 | 0 |
+| total_sensing_loss | VOTE3 | 5.1 | 41.6 | 169 | 0 | 0.0 | 5/5 | 192 |
+| total_sensing_loss | TWINDRIP | 7.6 | 62.5 | 109 | 0 | 0.0 | 5/5 | 120 |

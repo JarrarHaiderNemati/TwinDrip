@@ -1,0 +1,5 @@
+# Wokwi for VS Code: build with `pio run -e wokwi` (from ../firmware), then "Wokwi: Start Simulator".
+[wokwi]
+version = 1
+firmware = "../firmware/.pio/build/wokwi/firmware.bin"
+elf = "../firmware/.pio/build/wokwi/firmware.elf"

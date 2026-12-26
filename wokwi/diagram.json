@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "author": "TwinDrip team",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "wokwi-esp32-devkit-v1", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-potentiometer", "id": "probe1", "top": -140, "left": -160, "attrs": { "value": "2048" } },
+    { "type": "wokwi-potentiometer", "id": "probe2", "top": -140, "left": -60, "attrs": { "value": "2048" } },
+    { "type": "wokwi-hx711", "id": "load", "top": 220, "left": -230, "attrs": { "type": "5kg" } },
+    { "type": "wokwi-dht22", "id": "dht", "top": -120, "left": 160, "attrs": { "temperature": "31", "humidity": "45" } },
+    { "type": "wokwi-led", "id": "pump", "top": 40, "left": 230, "attrs": { "color": "blue", "label": "PUMP" } },
+    { "type": "wokwi-slide-switch", "id": "float", "top": 140, "left": 230, "attrs": { "value": "0" } },
+    { "type": "wokwi-buzzer", "id": "buzzer", "top": 200, "left": 300, "attrs": {} }
+  ],
+  "connections": [
+    [ "esp:TX0", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX0", "$serialMonitor:TX", "", [] ],
+    [ "probe1:VCC", "esp:3V3", "red", [] ],
+    [ "probe1:GND", "esp:GND.1", "black", [] ],
+    [ "probe1:SIG", "esp:D34", "green", [] ],
+    [ "probe2:VCC", "esp:3V3", "red", [] ],
+    [ "probe2:GND", "esp:GND.1", "black", [] ],
+    [ "probe2:SIG", "esp:D35", "green", [] ],
+    [ "load:VCC", "esp:3V3", "red", [] ],
+    [ "load:GND", "esp:GND.2", "black", [] ],
+    [ "load:DT", "esp:D16", "orange", [] ],
+    [ "load:SCK", "esp:D4", "purple", [] ],
+    [ "dht:VCC", "esp:3V3", "red", [] ],
+    [ "dht:GND", "esp:GND.1", "black", [] ],
+    [ "dht:SDA", "esp:D15", "green", [] ],
+    [ "pump:A", "esp:D26", "blue", [] ],
+    [ "pump:C", "esp:GND.1", "black", [] ],
+    [ "float:2", "esp:D25", "yellow", [] ],
+    [ "float:1", "esp:GND.2", "black", [] ],
+    [ "buzzer:1", "esp:GND.2", "black", [] ],
+    [ "buzzer:2", "esp:D13", "red", [] ]
+  ],
+  "dependencies": {}
+}
